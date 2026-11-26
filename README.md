@@ -4,7 +4,7 @@
 
 Este proyecto estudia cómo la **inteligencia artificial** y la **automatización** pueden ayudar a **detectar intrusiones en una red local**. Para ello simulé una red, generé tráfico normal y malicioso, lo analicé con Wireshark, clasifiqué los patrones con un modelo de IA simulado y automaticé alertas y registro de incidencias con **n8n**. Además incluí medidas de continuidad del servicio (**SAI** y **RAID**).
 
-> *English summary below.*
+🇪🇸 **Español** · [🇬🇧 English version below](#-english-version)
 
 ---
 
@@ -81,14 +81,91 @@ Detección por tipo de ataque: SYN flood 93 % · escaneo de puertos 93 % · ARP 
 - **Limitaciones:** es un entorno simulado y el modelo de IA es conceptual. Un sistema real necesitaría entrenarse con grandes volúmenes de tráfico real y supervisión humana.
 - **Líneas futuras:** probarlo en una red real, entrenar modelos con *datasets* públicos e integrarlo con una plataforma SIEM.
 
----
-
-## 🇬🇧 English summary
-
-**Applying AI to Local Area Networks.** Capstone project for the Microcomputer Systems & Networks vocational diploma (SMR), graded **10/10**.
-
-I simulated a LAN in **Cisco Packet Tracer**, captured normal and malicious traffic with **Wireshark** (SYN flood, port scanning, ARP spoofing, unauthorised access) and built a simulated **AI classifier** that flagged suspicious traffic. In the simulated environment it reached **92%** accuracy on normal traffic and **87%** on suspicious traffic, with detection in about 5 seconds versus roughly 20 minutes for manual review. **n8n** automated email alerts and incident logging, and a **UPS + RAID** design covered service continuity.
-
----
-
 **Autora:** Ana Rodríguez Aguilar · [LinkedIn](https://www.linkedin.com/in/ana-rodriguez-aguilar-211496269)
+
+---
+
+## 🇬🇧 English version
+
+# Applying AI to Local Area Networks
+
+**Capstone project · Microcomputer Systems & Networks vocational diploma (SMR) · Universae · 2025-2026 · Grade: 10/10**
+
+This project explores how **artificial intelligence** and **automation** can help **detect intrusions in a local network**. I simulated a network, generated normal and malicious traffic, analysed it with Wireshark, classified the patterns with a simulated AI model and automated alerts and incident logging with **n8n**. I also added service-continuity measures (**UPS** and **RAID**).
+
+## 🎯 Goal
+
+To show that AI and automation can improve the security of a local network compared with traditional methods based on fixed rules and manual monitoring. AI does not replace the system administrator: it supports them.
+
+## 🛠️ Tools
+
+| Tool | Use in the project |
+|---|---|
+| **Cisco Packet Tracer** | Design and simulation of the LAN (router, switches, PCs, DNS and web servers) |
+| **Wireshark** | Capture and analysis of normal and malicious traffic (.pcap) |
+| **AI model (simulated)** | Classification of traffic as normal / suspicious based on traffic features |
+| **n8n** | Automated email alerts and incident logging |
+| **UPS + RAID** | Power continuity and data protection (included at design level) |
+
+## 🔬 Methodology
+
+1. **Network design** in Cisco Packet Tracer, with IP addressing, DNS and web services, and connectivity tests.
+2. **Traffic generation and capture** with Wireshark: normal traffic (DNS, ARP, ICMP, HTTP) and simulated attacks.
+3. **Analysis and labelling** of more than 30 packet types as *normal* or *suspicious*.
+4. **Simulated AI system** that classifies traffic using these features:
+
+   | Feature | Normal traffic | Suspicious traffic |
+   |---|---|---|
+   | Packets per second | Low | Very high (SYN flood) |
+   | Destination ports | Common | Ascending sequence (scan) |
+   | Sender MAC | Stable | Changing (ARP spoofing) |
+   | Failed connections | 0-1 | More than 20 |
+
+5. **n8n automation** of alerts and of the Activity and Incident Log.
+6. **Service continuity**: a simulated power cut is detected by the UPS, logged by n8n and ends in a safe shutdown, with data protected by RAID.
+
+### Automation flow (n8n)
+
+```mermaid
+flowchart LR
+    A[Wireshark capture .pcap] --> B[n8n imports the file]
+    B --> C{AI: suspicious pattern?}
+    C -- No --> D[Normal traffic]
+    C -- Yes --> E[Automatic email alert]
+    E --> F[Entry in the incident log]
+    G[UPS: simulated power cut] --> H[Alert + safe shutdown]
+    H --> F
+```
+
+## 🚨 Attacks analysed
+
+| Attack | How it was detected |
+|---|---|
+| **SYN flood** | Abnormally high share of SYN packets that never complete the handshake |
+| **Port scanning** | Ascending series of destination ports within a few milliseconds |
+| **ARP spoofing** | The same IP mapped to different MAC addresses at different times |
+| **Unauthorised access** | Connection attempts to services that are not configured (*TCP retransmission*) |
+
+Typical weaknesses of a small network were also identified: no segmentation (everything on one VLAN), default configurations and no access control lists (ACLs).
+
+## 📊 Results (simulated environment)
+
+| Metric | Result |
+|---|---|
+| Accuracy on normal traffic | **92%** |
+| Detection of suspicious traffic | **87%** |
+| Average accuracy | **89.5%** |
+| Average detection time | **~5 s** with AI + automation vs **~20 min** with manual review |
+
+Detection by attack type: SYN flood 93% · port scanning 93% · ARP spoofing 90% · unauthorised access 88%.
+
+## 💡 Conclusions
+
+- **AI + n8n** detects anomalies sooner, reduces manual work and keeps a record of every incident.
+- **UPS + RAID** cover the physical side of security and service availability.
+- **Limitations:** it is a simulated environment and the AI model is conceptual. A real system would need training on large volumes of real traffic and human supervision.
+- **Next steps:** test it on a real network, train models on public datasets and integrate it with a SIEM platform.
+
+---
+
+**Author:** Ana Rodríguez Aguilar · [LinkedIn](https://www.linkedin.com/in/ana-rodriguez-aguilar-211496269)
